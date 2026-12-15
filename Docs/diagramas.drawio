@@ -68,7 +68,7 @@
         <mxCell id="lBGAum7oRsbEidkJrfPo-15" parent="1" style="ellipse;whiteSpace=wrap;html=1;align=center;fontStyle=4;strokeColor=#9DB8F2;strokeWidth=1;fontSize=13;fontColor=#1B1F24;fillColor=#EEF4FF;" value="placa" vertex="1">
           <mxGeometry height="40" width="100" x="630" y="-30" as="geometry" />
         </mxCell>
-        <mxCell id="lBGAum7oRsbEidkJrfPo-32" edge="1" parent="1" source="lBGAum7oRsbEidkJrfPo-19" style="rounded=1;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.5;entryY=1;entryDx=0;entryDy=0;strokeColor=#8A94A6;strokeWidth=1.25;fontSize=11;fontColor=#5A626E;defaultLabelBackgroundColor=page;labelPadding=0 4;startSize=8;endArrow=none;endFill=0;endSize=7;" target="lBGAum7oRsbEidkJrfPo-12">
+        <mxCell id="lBGAum7oRsbEidkJrfPo-32" edge="1" parent="1" source="lBGAum7oRsbEidkJrfPo-19" style="rounded=1;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.5;entryY=1;entryDx=0;entryDy=0;strokeColor=#8A94A6;strokeWidth=1.25;fontSize=11;fontColor=#5A626E;defaultLabelBackgroundColor=page;labelPadding=0 4;startSize=8;endArrow=none;endFill=0;endSize=7;" target="lBGAum7oRsbEidkJrfPo-12" value="N">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="lBGAum7oRsbEidkJrfPo-33" connectable="0" parent="lBGAum7oRsbEidkJrfPo-32" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];inheritText=1;fontColor=#5A626E;defaultLabelBackgroundColor=page;labelPadding=0 4;" value="1" vertex="1">
@@ -76,7 +76,7 @@
             <mxPoint as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="lBGAum7oRsbEidkJrfPo-19" parent="1" style="shape=rhombus;perimeter=rhombusPerimeter;whiteSpace=wrap;html=1;align=center;strokeColor=#E8C36A;strokeWidth=1;fontSize=13;fontColor=#1B1F24;fillColor=#FFF6E0;" value="Pertenecere" vertex="1">
+        <mxCell id="lBGAum7oRsbEidkJrfPo-19" parent="1" style="shape=rhombus;perimeter=rhombusPerimeter;whiteSpace=wrap;html=1;align=center;strokeColor=#E8C36A;strokeWidth=1;fontSize=13;fontColor=#1B1F24;fillColor=#FFF6E0;" value="Pertenece" vertex="1">
           <mxGeometry height="60" width="120" x="620" y="170" as="geometry" />
         </mxCell>
         <mxCell id="lBGAum7oRsbEidkJrfPo-26" edge="1" parent="1" source="lBGAum7oRsbEidkJrfPo-20" style="rounded=1;orthogonalLoop=1;jettySize=auto;html=1;entryX=0;entryY=0.5;entryDx=0;entryDy=0;strokeColor=#8A94A6;strokeWidth=1.25;fontSize=11;fontColor=#5A626E;defaultLabelBackgroundColor=page;labelPadding=0 4;startSize=8;endArrow=none;endFill=0;endSize=7;" target="lBGAum7oRsbEidkJrfPo-24">
@@ -85,7 +85,7 @@
         <mxCell id="lBGAum7oRsbEidkJrfPo-31" edge="1" parent="1" source="lBGAum7oRsbEidkJrfPo-20" style="rounded=1;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.5;entryY=1;entryDx=0;entryDy=0;strokeColor=#8A94A6;strokeWidth=1.25;fontSize=11;fontColor=#5A626E;defaultLabelBackgroundColor=page;labelPadding=0 4;startSize=8;endArrow=none;endFill=0;endSize=7;" target="lBGAum7oRsbEidkJrfPo-19">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="lBGAum7oRsbEidkJrfPo-34" connectable="0" parent="lBGAum7oRsbEidkJrfPo-31" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];inheritText=1;fontColor=#5A626E;defaultLabelBackgroundColor=page;labelPadding=0 4;" value="N" vertex="1">
+        <mxCell id="lBGAum7oRsbEidkJrfPo-34" connectable="0" parent="lBGAum7oRsbEidkJrfPo-31" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];inheritText=1;fontColor=#5A626E;defaultLabelBackgroundColor=page;labelPadding=0 4;" value="1" vertex="1">
           <mxGeometry relative="1" x="-0.3742" y="2" as="geometry">
             <mxPoint as="offset" />
           </mxGeometry>
