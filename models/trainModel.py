@@ -8,9 +8,10 @@ from models.linearRegression import linearRegression
 from datetime import datetime
 import inspect
 
-DATA_FILE_NAME = "data/roadTime.json"
-W_FILE_NAME = "data/model.json"
-TRAIN_LOG_NAME = "logs/train_log.txt"
+BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+DATA_FILE_NAME = os.path.join(BASE_DIR, "data", "roadTime.json")
+W_FILE_NAME = os.path.join(BASE_DIR, "data", "model.json")
+TRAIN_LOG_NAME = os.path.join(BASE_DIR, "logs", "train_log.txt")
 
 TRAIN_PORCENTAGE = 0.8
 VALIDATION_PORCENTAGE = 0.1

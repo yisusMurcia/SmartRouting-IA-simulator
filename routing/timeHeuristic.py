@@ -1,7 +1,13 @@
 import math, numpy as np
 import json
+import os
 
 MAX_SPEED = 120  # km/h, for heuristic estimation
+COORDINATES_FILE_NAME = os.path.join(
+    os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+    "data",
+    "coordinates.json",
+)
 
 def getExpectedTime(cityNode: str, endCity: str)-> float:
     coordinates = loadCoordinates()
@@ -18,6 +24,6 @@ def getExpectedTime(cityNode: str, endCity: str)-> float:
     return distance/MAX_SPEED * 60 # Return estimated time in minutes, assuming max speed
 
 def loadCoordinates():
-    with open('data/coordinates.json', 'r') as f:
+    with open(COORDINATES_FILE_NAME, 'r', encoding='utf-8') as f:
         coordinates = json.load(f)
     return coordinates
