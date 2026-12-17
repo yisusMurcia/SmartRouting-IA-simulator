@@ -1,6 +1,10 @@
 from sqlmodel import create_engine, SQLModel
+from sqlalchemy import event
+from sqlalchemy.engine import Engine
 
-DATABASE_URL = "sqlite:///database.db"
+import db.models
+
+DATABASE_URL = "sqlite:///database.sqlite"
 engine = create_engine(DATABASE_URL, echo = True)
 
 def init_db():
@@ -8,3 +12,9 @@ def init_db():
 
 def close_db():
     engine.dispose()
+
+@event.listens_for(Engine, "connect")
+def set_sqlite_pragma(dbapi_connection, connection_record):
+    cursor = dbapi_connection.cursor()
+    cursor.execute("PRAGMA foreign_keys=ON")
+    cursor.close()

@@ -1,0 +1,153 @@
+from datetime import date as date_type
+from datetime import time as time_type
+from decimal import Decimal
+from typing import Optional
+
+from sqlalchemy import CheckConstraint, ForeignKeyConstraint, UniqueConstraint
+from sqlmodel import Field, Relationship, SQLModel
+
+
+class Driver(SQLModel, table=True):
+    __tablename__ = "driver"
+
+    id_number: str = Field(primary_key=True, max_length=20)
+    first_name: str = Field(max_length=50)
+    middle_name: Optional[str] = Field(default=None, max_length=50)
+    last_name: str = Field(max_length=50)
+    second_last_name: Optional[str] = Field(default=None, max_length=50)
+
+    schedules: list["Schedule"] = Relationship(back_populates="driver")
+    vehicles: list["Vehicle"] = Relationship(back_populates="driver")
+
+
+class Location(SQLModel, table=True):
+    __tablename__ = "location"
+
+    city: str = Field(primary_key=True, max_length=100)
+
+    route_stops: list["ScheduleRoute"] = Relationship(back_populates="location")
+    packages_origin: list["Package"] = Relationship(
+        back_populates="origin",
+        sa_relationship_kwargs={"foreign_keys": "Package.origin_city"},
+    )
+    packages_destination: list["Package"] = Relationship(
+        back_populates="destination",
+        sa_relationship_kwargs={"foreign_keys": "Package.destination_city"},
+    )
+
+
+class Schedule(SQLModel, table=True):
+    __tablename__ = "schedule"
+    __table_args__ = (
+        CheckConstraint("end_time > start_time", name="ck_schedule_end_after_start"),
+    )
+
+    id_number: str = Field(
+        foreign_key="driver.id_number",
+        primary_key=True,
+        max_length=20,
+    )
+    date: date_type = Field(primary_key=True)
+    start_time: time_type = Field(primary_key=True)
+    end_time: time_type
+    active: bool
+
+    driver: "Driver" = Relationship(back_populates="schedules")
+    route_stops: list["ScheduleRoute"] = Relationship(back_populates="schedule")
+    packages: list["Package"] = Relationship(back_populates="assigned_schedule")
+
+
+class ScheduleRoute(SQLModel, table=True):
+    __tablename__ = "schedule_route"
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["id_number", "date", "start_time"],
+            ["schedule.id_number", "schedule.date", "schedule.start_time"],
+            name="fk_schedule_route_schedule",
+        ),
+        UniqueConstraint(
+            "id_number",
+            "date",
+            "start_time",
+            "stop_order",
+            name="uq_schedule_route_stop_order",
+        ),
+        CheckConstraint("stop_order >= 1", name="ck_schedule_route_positive_order"),
+    )
+
+    id_number: str = Field(primary_key=True, max_length=20)
+    date: date_type = Field(primary_key=True)
+    start_time: time_type = Field(primary_key=True)
+    city: str = Field(foreign_key="location.city", primary_key=True, max_length=100)
+    stop_order: int
+
+    schedule: "Schedule" = Relationship(back_populates="route_stops")
+    location: "Location" = Relationship(back_populates="route_stops")
+
+
+class Package(SQLModel, table=True):
+    __tablename__ = "package"
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["id_number", "date", "start_time"],
+            ["schedule.id_number", "schedule.date", "schedule.start_time"],
+            name="fk_package_schedule",
+        ),
+        CheckConstraint("weight > 0", name="ck_package_positive_weight"),
+        CheckConstraint(
+            "origin_city <> destination_city",
+            name="ck_package_distinct_cities",
+        ),
+    )
+
+    id: str = Field(primary_key=True, max_length=30)
+    departure_time: time_type
+    weight: Decimal = Field(gt=0, max_digits=10, decimal_places=2)
+    origin_city: str = Field(foreign_key="location.city", max_length=100)
+    destination_city: str = Field(foreign_key="location.city", max_length=100)
+    id_number: Optional[str] = Field(default=None, max_length=20)
+    date: Optional[date_type] = Field(default=None)
+    start_time: Optional[time_type] = Field(default=None)
+
+    origin: "Location" = Relationship(
+        back_populates="packages_origin",
+        sa_relationship_kwargs={"foreign_keys": "Package.origin_city"},
+    )
+    destination: "Location" = Relationship(
+        back_populates="packages_destination",
+        sa_relationship_kwargs={"foreign_keys": "Package.destination_city"},
+    )
+    assigned_schedule: Optional["Schedule"] = Relationship(back_populates="packages")
+
+
+class VehicleType(SQLModel, table=True):
+    __tablename__ = "vehicle_type"
+    __table_args__ = (
+        CheckConstraint("max_capacity > 0", name="ck_vehicle_type_positive_capacity"),
+        CheckConstraint("weight > 0", name="ck_vehicle_type_positive_weight"),
+        CheckConstraint("alpha > 0", name="ck_vehicle_type_positive_alpha"),
+        CheckConstraint("beta > 0", name="ck_vehicle_type_positive_beta"),
+    )
+
+    type: str = Field(primary_key=True, max_length=50)
+    max_capacity: Decimal = Field(gt=0, max_digits=10, decimal_places=2)
+    weight: Decimal = Field(gt=0, max_digits=10, decimal_places=2)
+    alpha: Decimal = Field(gt=0, max_digits=8, decimal_places=4)
+    beta: Decimal = Field(gt=0, max_digits=8, decimal_places=4)
+
+    vehicles: list["Vehicle"] = Relationship(back_populates="vehicle_type")
+
+
+class Vehicle(SQLModel, table=True):
+    __tablename__ = "vehicle"
+    __table_args__ = (
+        CheckConstraint("fuel_capacity > 0", name="ck_vehicle_positive_fuel_capacity"),
+    )
+
+    license_plate: str = Field(primary_key=True, max_length=10)
+    fuel_capacity: Decimal = Field(gt=0, max_digits=8, decimal_places=2)
+    id_number: str = Field(foreign_key="driver.id_number", max_length=20)
+    type: str = Field(foreign_key="vehicle_type.type", max_length=50)
+
+    driver: "Driver" = Relationship(back_populates="vehicles")
+    vehicle_type: "VehicleType" = Relationship(back_populates="vehicles")
