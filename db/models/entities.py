@@ -16,7 +16,6 @@ class Driver(SQLModel, table=True):
     last_name: str = Field(max_length=50)
     second_last_name: Optional[str] = Field(default=None, max_length=50)
 
-    schedules: list["Schedule"] = Relationship(back_populates="driver")
     vehicles: list["Vehicle"] = Relationship(back_populates="driver")
 
 
@@ -42,17 +41,17 @@ class Schedule(SQLModel, table=True):
         CheckConstraint("end_time > start_time", name="ck_schedule_end_after_start"),
     )
 
-    id_number: str = Field(
-        foreign_key="driver.id_number",
+    license_plate: str = Field(
+        foreign_key="vehicle.license_plate",
         primary_key=True,
-        max_length=20,
+        max_length=10,
     )
     date: date_type = Field(primary_key=True)
     start_time: time_type = Field(primary_key=True)
     end_time: time_type
     active: bool
 
-    driver: "Driver" = Relationship(back_populates="schedules")
+    vehicle: "Vehicle" = Relationship(back_populates="schedules")
     route_stops: list["ScheduleRoute"] = Relationship(back_populates="schedule")
     packages: list["Package"] = Relationship(back_populates="assigned_schedule")
 
@@ -61,12 +60,12 @@ class ScheduleRoute(SQLModel, table=True):
     __tablename__ = "schedule_route"
     __table_args__ = (
         ForeignKeyConstraint(
-            ["id_number", "date", "start_time"],
-            ["schedule.id_number", "schedule.date", "schedule.start_time"],
+            ["license_plate", "date", "start_time"],
+            ["schedule.license_plate", "schedule.date", "schedule.start_time"],
             name="fk_schedule_route_schedule",
         ),
         UniqueConstraint(
-            "id_number",
+            "license_plate",
             "date",
             "start_time",
             "stop_order",
@@ -75,7 +74,7 @@ class ScheduleRoute(SQLModel, table=True):
         CheckConstraint("stop_order >= 1", name="ck_schedule_route_positive_order"),
     )
 
-    id_number: str = Field(primary_key=True, max_length=20)
+    license_plate: str = Field(primary_key=True, max_length=10)
     date: date_type = Field(primary_key=True)
     start_time: time_type = Field(primary_key=True)
     city: str = Field(foreign_key="location.city", primary_key=True, max_length=100)
@@ -89,8 +88,8 @@ class Package(SQLModel, table=True):
     __tablename__ = "package"
     __table_args__ = (
         ForeignKeyConstraint(
-            ["id_number", "date", "start_time"],
-            ["schedule.id_number", "schedule.date", "schedule.start_time"],
+            ["license_plate", "date", "start_time"],
+            ["schedule.license_plate", "schedule.date", "schedule.start_time"],
             name="fk_package_schedule",
         ),
         CheckConstraint("weight > 0", name="ck_package_positive_weight"),
@@ -105,7 +104,7 @@ class Package(SQLModel, table=True):
     weight: Decimal = Field(gt=0, max_digits=10, decimal_places=2)
     origin_city: str = Field(foreign_key="location.city", max_length=100)
     destination_city: str = Field(foreign_key="location.city", max_length=100)
-    id_number: Optional[str] = Field(default=None, max_length=20)
+    license_plate: Optional[str] = Field(default=None, max_length=10)
     date: Optional[date_type] = Field(default=None)
     start_time: Optional[time_type] = Field(default=None)
 
@@ -151,3 +150,4 @@ class Vehicle(SQLModel, table=True):
 
     driver: "Driver" = Relationship(back_populates="vehicles")
     vehicle_type: "VehicleType" = Relationship(back_populates="vehicles")
+    schedules: list["Schedule"] = Relationship(back_populates="vehicle")
