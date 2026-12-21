@@ -1,0 +1,79 @@
+[
+  {
+    "type": "Moto Urbana / Mensajería (110–150 cc)",
+    "weight": 115,
+    "max_capacity": 40,
+    "alpha": 0.000005,
+    "beta": 0.000035
+  },
+  {
+    "type": "Moto Utilitaria / Trabajo (150–250 cc)",
+    "weight": 140,
+    "max_capacity": 60,
+    "alpha": 0.000006,
+    "beta": 0.000038
+  },
+  {
+    "type": "Motocargo / Triciclo (200–250 cc)",
+    "weight": 280,
+    "max_capacity": 350,
+    "alpha": 0.000010,
+    "beta": 0.000030
+  },
+  {
+    "type": "Automóvil Sedán / Hatchback",
+    "weight": 1250,
+    "max_capacity": 350,
+    "alpha": 0.000010,
+    "beta": 0.000022
+  },
+  {
+    "type": "Furgoneta Ligera / Minivan (tipo Kangoo/Partner)",
+    "weight": 1450,
+    "max_capacity": 700,
+    "alpha": 0.000014,
+    "beta": 0.000020
+  },
+  {
+    "type": "Camioneta Pickup",
+    "weight": 1900,
+    "max_capacity": 1000,
+    "alpha": 0.000018,
+    "beta": 0.000021
+  },
+  {
+    "type": "Van de Carga (tipo Sprinter/Transit)",
+    "weight": 2300,
+    "max_capacity": 1500,
+    "alpha": 0.000022,
+    "beta": 0.000018
+  },
+  {
+    "type": "Camión Ligero / Turbo (NHR / NPR)",
+    "weight": 3000,
+    "max_capacity": 4500,
+    "alpha": 0.000026,
+    "beta": 0.000015
+  },
+  {
+    "type": "Camión Sencillo (2 ejes)",
+    "weight": 5500,
+    "max_capacity": 10000,
+    "alpha": 0.000032,
+    "beta": 0.000012
+  },
+  {
+    "type": "Camión Doble Troque (3 ejes)",
+    "weight": 8000,
+    "max_capacity": 17000,
+    "alpha": 0.000038,
+    "beta": 0.000010
+  },
+  {
+    "type": "Tractocamión / Mula (articulado)",
+    "weight": 12000,
+    "max_capacity": 32000,
+    "alpha": 0.000045,
+    "beta": 0.000008
+  }
+]

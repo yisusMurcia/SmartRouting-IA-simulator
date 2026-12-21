@@ -110,7 +110,6 @@ requirements.txt            Dependencias Python
 
 - [Arquitectura del sistema](Docs/Architecture.md)
 - [Modelo de base de datos](Docs/database.md)
-- [Diagrama entidad-relación](Docs/img/erd_diagram.png)
 - [Historial de cambios](Docs/Changelog.md)
 - [Decisión de diseño: ubicación independiente](Docs/decisions/0001-indepent-location-entity.md)
 

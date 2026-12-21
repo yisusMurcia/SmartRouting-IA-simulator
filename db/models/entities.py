@@ -22,6 +22,7 @@ class Driver(SQLModel, table=True):
 class Location(SQLModel, table=True):
     __tablename__ = "location"
 
+    active: bool = Field(default=True)
     city: str = Field(primary_key=True, max_length=100)
 
     route_stops: list["ScheduleRoute"] = Relationship(back_populates="location")
@@ -131,8 +132,8 @@ class VehicleType(SQLModel, table=True):
     type: str = Field(primary_key=True, max_length=50)
     max_capacity: Decimal = Field(gt=0, max_digits=10, decimal_places=2)
     weight: Decimal = Field(gt=0, max_digits=10, decimal_places=2)
-    alpha: Decimal = Field(gt=0, max_digits=8, decimal_places=4)
-    beta: Decimal = Field(gt=0, max_digits=8, decimal_places=4)
+    alpha: Decimal = Field(gt=0, max_digits=10, decimal_places=8)
+    beta: Decimal = Field(gt=0, max_digits=10, decimal_places=8)
 
     vehicles: list["Vehicle"] = Relationship(back_populates="vehicle_type")
 
