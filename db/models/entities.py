@@ -100,7 +100,7 @@ class Package(SQLModel, table=True):
         ),
     )
 
-    id: str = Field(primary_key=True, max_length=30)
+    id: str = Field(primary_key=True, max_length=36)
     departure_time: time_type
     weight: Decimal = Field(gt=0, max_digits=10, decimal_places=2)
     origin_city: str = Field(foreign_key="location.city", max_length=100)

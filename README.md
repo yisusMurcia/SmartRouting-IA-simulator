@@ -108,10 +108,10 @@ requirements.txt            Dependencias Python
 
 ## Documentación
 
-- [Arquitectura del sistema](Docs/Architecture.md)
-- [Modelo de base de datos](Docs/database.md)
-- [Historial de cambios](Docs/Changelog.md)
-- [Decisión de diseño: ubicación independiente](Docs/decisions/0001-indepent-location-entity.md)
+- [Arquitectura del sistema](docs/Architecture.md)
+- [Modelo de base de datos](docs/database.md)
+- [Historial de cambios](docs/Changelog.md)
+- [Decisión de diseño: ubicación independiente](docs/decisions/0001-indepent-location-entity.md)
 
 ## Datos y persistencia
 

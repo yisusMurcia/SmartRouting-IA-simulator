@@ -16,7 +16,7 @@ This project implements a modular structure fir scalability and maintenance.
 - [Models](../models/) Contains the logic representation of the data and the prediction model.
 - [Optimizers](../optimizers/) it´s the module with the mathematical optimization algorithms.
 - [Routing](../routing/) implement graph search algorithms
-- [Docs](../Docs/) Techincal documentation.
+- [Docs](/) Techincal documentation.
 - [Data](../data/) Contain data necesary about the program
 - [Logs](../logs/)
 

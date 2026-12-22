@@ -7,9 +7,9 @@ model = buildFeatureVector()
 routes = getRoutes()
 
 drivers = loadTrucksData()
-shippings = buildShipments(routes, model)
+shipping = buildShipments(routes, model)
 
-if assignShipmentsToDrivers(shippings, drivers):
+if assignShipmentsToDrivers(shipping, drivers):
     for driver in drivers:
         print(f"Driver: {driver.driverName}, Assigned Shippings: {[shipping.id for shipping in driver.shipments]}")
 else:
