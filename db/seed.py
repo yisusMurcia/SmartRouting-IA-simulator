@@ -29,17 +29,13 @@ def charge_vehicle_types(session: Session) -> None:
         session.add_all(new_vehicle_types)
         session.commit()
 
-def charge_city(session: Session) -> None:
-    with CITY_FILE.open(encoding="utf-8") as file:
-        city_coordinates = json.load(file, parse_float=Decimal)
-
-    city_names = set(city_coordinates)
+def charge_city(session: Session, city_names: set[str]) -> None:
     existing_cities = session.exec(select(Location)).all()
     existing_city_names = {location.city for location in existing_cities}
 
     for location in existing_cities:
         location.active = location.city in city_names
-    for city in city_coordinates:
+    for city in city_names:
         if city not in existing_city_names:
             session.add(Location(city=city, active=True))
 

@@ -17,7 +17,8 @@ async def lifespan(app: FastAPI):
     init_db()
     with Session(engine) as session:
         charge_vehicle_types(session)
-        charge_city(session)
+        cities = set(app.state.routes.keys())
+        charge_city(session, cities)
     yield
     close_db()
 app = FastAPI(title="Mi Backend FastAPI", version="1.0.0", lifespan=lifespan)
