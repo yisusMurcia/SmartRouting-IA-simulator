@@ -33,8 +33,10 @@ cd .\SmartRouting-IA-simulator
 py -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install --upgrade pip
-python -m pip install -r requirements.txt
+python -m pip install -r requirements_dev.txt
 ```
+
+Para trabajar en el proyecto, instala las dependencias de desarrollo con `requirements_dev.txt` en lugar de `requirements.txt`. Este archivo también instala las dependencias principales.
 
 Si PowerShell impide ejecutar el script de activación, habilita los scripts solo para la sesión actual:
 
@@ -51,7 +53,7 @@ cd SmartRouting-IA-simulator
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install --upgrade pip
-python -m pip install -r requirements.txt
+python -m pip install -r requirements_dev.txt
 ```
 
 ## Ejecución
@@ -67,7 +69,6 @@ La API estará disponible en:
 - documentación interactiva Swagger: <http://127.0.0.1:8000/docs>
 - documentación ReDoc: <http://127.0.0.1:8000/redoc>
 - estado básico: <http://127.0.0.1:8000/>
-- asignaciones: <http://127.0.0.1:8000/api/assignments/>
 
 Al iniciar la aplicación se cargan las rutas y el modelo de predicción. Si los datos o el vector del modelo han cambiado, el sistema recalcula y guarda el modelo en `data/model.json`. SQLModel crea las tablas de SQLite necesarias en `database.sqlite`.
 
@@ -81,13 +82,26 @@ pytest
 
 ## Uso de la API
 
-La ruta principal de asignaciones acepta solicitudes `GET`:
+Resumen de los endpoints disponibles:
 
-```powershell
-curl http://127.0.0.1:8000/api/assignments/
-```
-
-La respuesta relaciona el identificador de cada vehículo con los identificadores de los envíos asignados.
+| Método | Ruta | Propósito |
+|---|---|---|
+| GET | `/` | Comprobar que el backend está funcionando. |
+| GET | `/api/drivers/` | Listar conductores. |
+| POST | `/api/drivers/` | Registrar un conductor. |
+| GET | `/api/vehicles/` | Listar vehículos. |
+| GET | `/api/vehicles/{license_plate}` | Consultar un vehículo por placa. |
+| POST | `/api/vehicles/` | Registrar un vehículo. |
+| GET | `/api/schedules/{day}/drivers/{driver_id}` | Consultar los horarios de un conductor para una fecha. |
+| GET | `/api/schedules/{day}/vehicles/{license_plate}` | Consultar los horarios de un vehículo para una fecha. |
+| POST | `/api/schedules/` | Crear un horario. |
+| GET | `/api/roads/{day}/drivers/{driver_id}` | Consultar las rutas asignadas a un conductor para una fecha. |
+| GET | `/api/roads/{day}/vehicles/{license_plate}` | Consultar las rutas asignadas a un vehículo para una fecha. |
+| POST | `/api/roads/` | Crear una ruta para un horario. |
+| POST | `/api/roads/assign/{day}` | Asignar paquetes a los horarios disponibles y generar las rutas del día. |
+| GET | `/api/packages/` | Listar paquetes. |
+| GET | `/api/packages/{package_id}` | Consultar un paquete por identificador. |
+| POST | `/api/packages/` | Registrar un paquete. |
 
 ## Estructura del proyecto
 
@@ -104,6 +118,7 @@ Docs/                       Arquitectura y documentación técnica
 logs/                       Registro de entrenamiento
 main.py                     Punto de entrada de la aplicación
 requirements.txt            Dependencias Python
+requirements_dev.txt        Dependencias de desarrollo y dependencias principales
 ```
 
 ## Documentación
@@ -122,5 +137,3 @@ Los datos se almacenan en archivos JSON dentro de `data/` y en una base SQLite:
 - `data/roadTime.json`: datos históricos de tiempo de viaje.
 - `data/model.json`: pesos del modelo entrenado.
 - `database.sqlite`: base de datos creada por SQLModel.
-
-No es necesario inicializar manualmente SQLite; `lifespan` crea las tablas al iniciar la aplicación.
