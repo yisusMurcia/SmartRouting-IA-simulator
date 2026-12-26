@@ -21,7 +21,6 @@ from db.models import (
 )
 from db.session import engine
 
-
 @pytest.fixture
 def db_session():
     SQLModel.metadata.create_all(engine)
@@ -35,7 +34,6 @@ def db_session():
         session.close()
         transaction.rollback()
         connection.close()
-
 
 def _create_entities(session):
     suffix = uuid4().hex

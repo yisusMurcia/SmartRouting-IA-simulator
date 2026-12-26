@@ -1,8 +1,12 @@
+import sys
+import os
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
+from decisionTeory.expectiMax import expectimax
+from routing.distanceGetter import getDistance
 class Truck:
     id = 0
-    def __init__(self, driverName: str, maxWeight: float, location: str, workdayStart: float, workdayEnd: float, truckWeight = 11000, fuel = 450, alpha = 2.1e-4, beta = 6.2e-6):
-        self.id = Truck.id
-        self.driverName = driverName
+    def __init__(self, maxWeight: float, location: str, workdayStart: float, workdayEnd: float, truckWeight = 11000, fuel = 450, alpha = 2.1e-4, beta = 6.2e-6, id: str | int | None = None):
+        self.id = Truck.id if id is None else id
         self.maxWeight = maxWeight
         self.location = location
         self.workdayStart = workdayStart
@@ -23,8 +27,8 @@ class Truck:
 
 class Shipping:
     id = 0
-    def __init__(self,  road: list[str], leavingHour: float, weight: float, time: float, distance: float):
-        self.id = Shipping.id
+    def __init__(self,  road: list[str], leavingHour: float, weight: float, time: float, distance: float, id: str | int | None = None):
+        self.id = Shipping.id if id is None else id
         self.road = road
         self.leavingHour = leavingHour
         self.weight = weight
@@ -54,4 +58,9 @@ class Shipping:
                 self.domain.append(self.truck)
             if self in self.truck.shipments:
                 self.truck.shipments.remove(self)
-            self.Truck = None
+            self.truck = None
+
+def build_shipping(leaving_hour: float, weight:float, start_city: str, end_city: str, routes: dict, model: object, id: str | None = None) -> Shipping:
+    time, road = expectimax(start_city, end_city, leaving_hour, routes, model)
+    distance = getDistance(road, routes)
+    return Shipping(road=road, leavingHour=leaving_hour, weight=weight, time=time, distance=distance, id=id)

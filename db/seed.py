@@ -11,9 +11,6 @@ VEHICLE_TYPES_FILE = (
     Path(__file__).resolve().parents[1] / "data" / "vehicle_types.json"
 )
 
-CITY_FILE = Path(__file__).resolve().parents[1] / "data" / "coordinates.json"
-
-
 def charge_vehicle_types(session: Session) -> None:
     with VEHICLE_TYPES_FILE.open(encoding="utf-8") as file:
         vehicle_types = json.load(file, parse_float=Decimal)
