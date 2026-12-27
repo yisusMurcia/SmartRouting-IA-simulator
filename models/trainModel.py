@@ -37,7 +37,7 @@ def loadData(): # Return pair of x and y
 
     return data_x, data_y
 
-def saveW(w:dict): #Save the featureVector of the class, return if the operation succeded
+def saveW(w:dict): #Save the featureVector of the class, return if the operation succeeded
     with open(W_FILE_NAME, "w", encoding="utf-8") as f:
         json.dump(w, f, ensure_ascii=False, indent=4)
 
@@ -82,7 +82,6 @@ def trainModel()->Model:
     x_train = x[0:int(len(x)*0.8)]
     w, loss = linearRegression(fv.initializeW(), x_train, y_train)
     fv.assignW(w)
-    saveW(fv.featureVector)
 
     y_estimated = [fv.wDotPhi(data) for data in x]
 
@@ -115,8 +114,11 @@ def trainModel()->Model:
 
     avgErrorPorcentage = sum(abs(1- y_estimated[i]/y[i]) for i in range(len(x)))/len(x)
 
-    file.write(f"Average error porcentage: {avgErrorPorcentage}")
+    file.write(f"Average error percentage: {avgErrorPorcentage}")
 
     file.close()
+
+    fv.assign_model_error(loss)
+    saveW(fv.featureVector)
 
     return fv

@@ -1,4 +1,4 @@
-Date 2026-12-15
+Date 2026-12-27
 Data lenght: 60
 Square loss: 1.2475960123341707, loss: 1.1169583753811825
 Validation:
@@ -23,4 +23,4 @@ Predicted: 4.027373459025592, actual: 2.51
 Predicted: 1.2932581897520663, actual: 1.87
 Predicted: 1.6993004831011722, actual: 1.88
 Square loss: 2.999276268636025, loss: 1.7318418717180923
-Average error porcentage: 0.37601304550542847
+Average error percentage: 0.37601304550542847

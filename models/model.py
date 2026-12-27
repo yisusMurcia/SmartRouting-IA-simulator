@@ -1,6 +1,7 @@
 # dict structure {hour: int, weather: string, street_length: float}
 import numpy as np
 
+
 class Model:
 
     def __init__(self, trainingData: list[dict], w:dict = {}):
@@ -9,6 +10,8 @@ class Model:
             self.__w = np.zeros(len(w), dtype=float)
             i = 0
             for key in w:
+                if key == "error":
+                    continue
                 self.__w[i] = w[key]
                 i += 1
         else:
@@ -60,3 +63,9 @@ class Model:
         else:
             phiX = self.phi(x)
         return self.__w.dot(phiX)
+
+    def get_model_error(self):
+        return self.featureVector.get("error")
+
+    def assign_model_error(self, error: float):
+        self.featureVector["error"] = error

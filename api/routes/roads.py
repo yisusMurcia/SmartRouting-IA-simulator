@@ -135,7 +135,7 @@ def _build_Truck(schedule: Schedule, session: Session) -> Truck:
     except Exception as exc:
         raise HTTPException(status_code=500, detail="Failed to build truck") from exc
 
-def _build_Shipping(schedules: list[Schedule], session: Session, route, model) -> List[Shipping]:
+def _build_shipping(schedules: list[Schedule], session: Session, route, model) -> List[Shipping]:
     try:
         start_times = {schedule.start_time for schedule in schedules}
         if not start_times:
@@ -280,7 +280,7 @@ def assign_routes(request: Request,
         trucks.append(truck)
         truck_schedules[truck] = schedule
 
-    shipping = _build_Shipping(
+    shipping = _build_shipping(
         schedules, session, request.app.state.routes, request.app.state.model
     )
     assignment_complete = not shipping or assignShipmentsToDrivers(
