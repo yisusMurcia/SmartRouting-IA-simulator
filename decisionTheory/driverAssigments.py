@@ -2,7 +2,7 @@ import sys
 import os
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
-from decisionTeory.transportationClasses import Truck, Shipping
+from decisionTheory.transportationClasses import Truck, Shipping
 from routing.AStar import search
 from routing.distanceGetter import getDistance
 

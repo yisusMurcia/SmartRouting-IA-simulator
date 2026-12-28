@@ -6,8 +6,8 @@ from sqlmodel import Field, Session, SQLModel, select
 
 from db.models import *
 from db.session import get_session
-from decisionTeory.transportationClasses import *
-from decisionTeory.driverAssigments import assignShipmentsToDrivers
+from decisionTheory.transportationClasses import *
+from decisionTheory.driverAssigments import assignShipmentsToDrivers
 
 router = APIRouter()
 

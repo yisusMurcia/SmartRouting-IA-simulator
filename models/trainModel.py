@@ -37,6 +37,17 @@ def loadData(): # Return pair of x and y
 
     return data_x, data_y
 
+def update_data(new_register: dict):
+    with open(DATA_FILE_NAME, "r", encoding="utf-8") as f:
+        trafficData = json.load(f)
+
+    records = trafficData.get("traffic_data", trafficData) if isinstance(trafficData, dict) else trafficData
+
+    records.append(new_register)
+
+    with open(DATA_FILE_NAME, "w", encoding="utf-8") as f:
+        json.dump({"traffic_data": records}, f, ensure_ascii=False, indent=4)
+
 def saveW(w:dict): #Save the featureVector of the class, return if the operation succeeded
     with open(W_FILE_NAME, "w", encoding="utf-8") as f:
         json.dump(w, f, ensure_ascii=False, indent=4)

@@ -69,7 +69,7 @@ def test_create_route_returns_not_found_when_schedule_is_missing(client):
 def test_assign_routes_persists_package_and_route_stops(
     client, db_session, sample_data, monkeypatch
 ):
-    from decisionTeory.transportationClasses import Shipping
+    from decisionTheory.transportationClasses import Shipping
     from api.routes import roads
 
     sample_data["package"].departure_time = sample_data["schedule"].start_time
@@ -112,7 +112,7 @@ def test_assign_routes_keeps_partial_assignments_and_returns_unassigned_ids(
     from uuid import uuid4
 
     from db.models import Package
-    from decisionTeory.transportationClasses import Shipping
+    from decisionTheory.transportationClasses import Shipping
     from api.routes import roads
 
     sample_data["package"].departure_time = sample_data["schedule"].start_time

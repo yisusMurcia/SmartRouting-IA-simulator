@@ -102,6 +102,20 @@ Resumen de los endpoints disponibles:
 | GET | `/api/packages/` | Listar paquetes. |
 | GET | `/api/packages/{package_id}` | Consultar un paquete por identificador. |
 | POST | `/api/packages/` | Registrar un paquete. |
+| POST | `/api/model-feedback/` | Enviar el tiempo real de un trayecto y actualizar el modelo si es necesario. |
+
+### Retroalimentación del modelo
+
+Envía un registro con la misma estructura que los elementos de `data/roadTime.json`:
+
+```powershell
+Invoke-RestMethod -Method Post `
+  -Uri "http://127.0.0.1:8000/api/model-feedback/" `
+  -ContentType "application/json" `
+  -Body '{"hour":14,"weather":"rainy","street_length":985.7,"travel_time":3.41}'
+```
+
+La respuesta HTTP es `201` y su cuerpo es un booleano JSON. `true` indica que el error cuadrático promedio de las últimas 10 retroalimentaciones superó en más de un 20 % el error del modelo; en ese caso el registro se agrega a los datos de entrenamiento y el modelo se vuelve a entrenar. `false` indica que no fue necesario reentrenarlo.
 
 ## Estructura del proyecto
 
@@ -109,7 +123,7 @@ Resumen de los endpoints disponibles:
 api/                        Endpoints y dependencias de FastAPI
 data/                       Grafos, coordenadas, datos de entrenamiento y modelo
 db/                         Modelos y configuración de SQLModel/SQLite
-decisionTeory/              Expectimax y asignación por satisfacción de restricciones
+decisionTheory/              Expectimax y asignación por satisfacción de restricciones
 models/                     Modelo y regresión lineal
 optimizers/                 Descenso de gradiente estocástico
 routing/                    A*, heurísticas y carga del grafo
@@ -124,6 +138,7 @@ requirements_dev.txt        Dependencias de desarrollo y dependencias principale
 ## Documentación
 
 - [Arquitectura del sistema](docs/Architecture.md)
+- [Modelo de aprendizaje automático](docs/ml.md)
 - [Modelo de base de datos](docs/database.md)
 - [Historial de cambios](docs/Changelog.md)
 - [Decisión de diseño: ubicación independiente](docs/decisions/0001-indepent-location-entity.md)

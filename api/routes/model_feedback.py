@@ -1,6 +1,7 @@
 from fastapi import APIRouter, Request
 from collections import deque
 from models.model import Model
+from models.trainModel import update_data, trainModel
 
 router = APIRouter()
 
@@ -22,6 +23,7 @@ def feedback_model(feedback: dict, request: Request): #Same structure as the dat
 
     actual_loss = sum(log)/len(log)
     if actual_loss > (1+ eror_margin) * model.get_model_error():
-        # save data and retrain model
+        update_data(feedback)
+        request.app.state.model = trainModel()
         return True
     return False
