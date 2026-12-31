@@ -1,5 +1,14 @@
 # Changelog 📃
 
+## V2.1.0 - 2026-12-31
+
+### Changed
+- Updated package database entity to include name, description and state
+
+### Added
+
+- New endpoint for updating package state
+
 ## V2.0.0 - 2026-12-28
 ### Added
 - Server for connecting to the simulator

@@ -103,6 +103,7 @@ def test_assign_routes_persists_package_and_route_stops(
     assert sample_data["package"].license_plate == sample_data["schedule"].license_plate
     assert sample_data["package"].date == sample_data["schedule"].date
     assert sample_data["package"].start_time == sample_data["schedule"].start_time
+    assert sample_data["package"].state_name == "asignado"
 
 
 def test_assign_routes_keeps_partial_assignments_and_returns_unassigned_ids(
@@ -118,6 +119,8 @@ def test_assign_routes_keeps_partial_assignments_and_returns_unassigned_ids(
     sample_data["package"].departure_time = sample_data["schedule"].start_time
     unassigned_package = Package(
         id=str(uuid4()),
+        name="Unassigned package",
+        description="A package left unassigned",
         departure_time=sample_data["schedule"].start_time,
         weight=Decimal("3.00"),
         origin_city=sample_data["origin"].city,
@@ -155,4 +158,6 @@ def test_assign_routes_keeps_partial_assignments_and_returns_unassigned_ids(
     db_session.refresh(sample_data["package"])
     db_session.refresh(unassigned_package)
     assert sample_data["package"].license_plate == sample_data["schedule"].license_plate
+    assert sample_data["package"].state_name == "asignado"
     assert unassigned_package.license_plate is None
+    assert unassigned_package.state_name == "sin asignar"

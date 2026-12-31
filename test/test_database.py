@@ -7,7 +7,8 @@ from uuid import uuid4
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 
 import pytest
-from sqlalchemy import text
+from sqlalchemy import create_engine, text
+from sqlalchemy.pool import StaticPool
 from sqlmodel import Session, SQLModel, select
 
 from db.models import (
@@ -19,13 +20,20 @@ from db.models import (
     Vehicle,
     VehicleType,
 )
-from db.session import engine
+from db.seed import charge_package_states
 
 @pytest.fixture
 def db_session():
-    SQLModel.metadata.create_all(engine)
+    test_engine = create_engine(
+        "sqlite://",
+        connect_args={"check_same_thread": False},
+        poolclass=StaticPool,
+    )
+    SQLModel.metadata.create_all(test_engine)
+    with Session(test_engine) as seed_session:
+        charge_package_states(seed_session)
 
-    connection = engine.connect()
+    connection = test_engine.connect()
     transaction = connection.begin()
     session = Session(bind=connection)
     try:
@@ -34,6 +42,7 @@ def db_session():
         session.close()
         transaction.rollback()
         connection.close()
+        test_engine.dispose()
 
 def _create_entities(session):
     suffix = uuid4().hex
@@ -82,6 +91,8 @@ def _create_entities(session):
     )
     package = Package(
         id=suffix,
+        name="Database test package",
+        description="Package used in database tests",
         departure_time=time(9, 0),
         weight=Decimal("2.50"),
         origin_city=origin.city,

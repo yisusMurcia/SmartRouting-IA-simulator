@@ -18,6 +18,7 @@ from sqlmodel import Session, SQLModel
 
 from api.routes.routes import router
 from db.session import get_session
+from db.seed import charge_package_states
 from db.models import (
     Driver,
     Location,
@@ -37,6 +38,8 @@ def test_engine() -> Engine:
         poolclass=StaticPool,
     )
     SQLModel.metadata.create_all(engine)
+    with Session(engine) as session:
+        charge_package_states(session)
     yield engine
     engine.dispose()
 
@@ -113,6 +116,8 @@ def sample_data(db_session: Session):
     )
     package = Package(
         id=str(uuid4()),
+        name="Sample package",
+        description="Package used in route tests",
         departure_time=time(9, 0),
         weight=Decimal("2.50"),
         origin_city=origin.city,

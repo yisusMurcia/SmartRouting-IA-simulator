@@ -2,14 +2,48 @@ import json
 from decimal import Decimal
 from pathlib import Path
 
+from sqlalchemy import update
 from sqlmodel import Session, select
 
-from db.models.entities import VehicleType, Location
+from db.models.entities import (
+    PACKAGE_STATE_ASSIGNED,
+    PACKAGE_STATE_DEFINITIONS,
+    PACKAGE_STATE_UNASSIGNED,
+    Location,
+    Package,
+    PackageState,
+    VehicleType,
+)
 
 
 VEHICLE_TYPES_FILE = (
     Path(__file__).resolve().parents[1] / "data" / "vehicle_types.json"
 )
+
+
+def charge_package_states(session: Session) -> None:
+    existing_states = set(session.exec(select(PackageState.name)).all())
+    new_states = [
+        PackageState(name=name, rank=rank)
+        for name, rank in PACKAGE_STATE_DEFINITIONS
+        if name not in existing_states
+    ]
+
+    if new_states:
+        session.add_all(new_states)
+        session.flush()
+
+    assigned_packages = session.exec(
+        update(Package)
+        .where(
+            Package.license_plate.is_not(None),
+            Package.state_name == PACKAGE_STATE_UNASSIGNED,
+        )
+        .values(state_name=PACKAGE_STATE_ASSIGNED)
+    )
+    if new_states or assigned_packages.rowcount:
+        session.commit()
+
 
 def charge_vehicle_types(session: Session) -> None:
     with VEHICLE_TYPES_FILE.open(encoding="utf-8") as file:

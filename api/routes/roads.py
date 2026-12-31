@@ -5,6 +5,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request, status
 from sqlmodel import Field, Session, SQLModel, select
 
 from db.models import *
+from db.models.entities import PACKAGE_STATE_ASSIGNED, PACKAGE_STATE_UNASSIGNED
 from db.session import get_session
 from decisionTheory.transportationClasses import *
 from decisionTheory.driverAssigments import assignShipmentsToDrivers
@@ -143,6 +144,7 @@ def _build_shipping(schedules: list[Schedule], session: Session, route, model) -
         packages = session.exec(
             select(Package).where(
                 Package.departure_time.in_(start_times),
+                Package.state_name == PACKAGE_STATE_UNASSIGNED,
                 Package.license_plate.is_(None),
                 Package.date.is_(None),
                 Package.start_time.is_(None),
@@ -365,6 +367,7 @@ def assign_routes(request: Request,
         package.license_plate = schedule.license_plate
         package.date = schedule.date
         package.start_time = schedule.start_time
+        package.state_name = PACKAGE_STATE_ASSIGNED
     session.add_all(new_stops)
     session.commit()
     return {

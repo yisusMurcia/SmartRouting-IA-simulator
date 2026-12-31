@@ -1,18 +1,28 @@
 from datetime import date, time
 from decimal import Decimal
+from typing import Literal
 from uuid import uuid4
 
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlmodel import Field, Session, SQLModel, select
 
-from db.models import Package
+from db.models import Package, PackageState
 from db.session import get_session
 from api.utilities.persistence import commit_or_raise_integrity_error
+from db.models.entities import (
+    PACKAGE_STATE_ASSIGNED,
+    PACKAGE_STATE_CANCELED,
+    PACKAGE_STATE_DELIVERED,
+    PACKAGE_STATE_IN_TRANSIT,
+    PACKAGE_STATE_UNASSIGNED,
+)
 
 router = APIRouter()
 
 
 class PackageCreate(SQLModel):
+    name: str = Field(max_length=100)
+    description: str
     departure_time: time
     weight: Decimal = Field(gt=0, max_digits=10, decimal_places=2)
     origin_city: str = Field(max_length=100)
@@ -20,6 +30,16 @@ class PackageCreate(SQLModel):
     license_plate: str | None = Field(default=None, max_length=10)
     date: date | None = None
     start_time: time | None = None
+
+
+class PackageStateUpdate(SQLModel):
+    state: Literal[
+        PACKAGE_STATE_UNASSIGNED,
+        PACKAGE_STATE_CANCELED,
+        PACKAGE_STATE_ASSIGNED,
+        PACKAGE_STATE_IN_TRANSIT,
+        PACKAGE_STATE_DELIVERED,
+    ]
 
 
 @router.get(
@@ -69,6 +89,37 @@ def create_package(
 ):
     package = Package(id=str(uuid4()), **package_data.model_dump())
     session.add(package)
+    commit_or_raise_integrity_error(session)
+    session.refresh(package)
+    return package
+
+
+
+@router.patch(
+    "/{package_id}/state",
+    response_model=Package,
+    tags=["Packages"],
+    summary="Update a package state",
+    response_description="The package with its updated state",
+    responses={
+        400: {"description": "The package state cannot move backwards"},
+        404: {"description": "Package or state not found"},
+    },
+)
+def update_package_state(
+    package_id: str,
+    state_data: PackageStateUpdate,
+    session: Session = Depends(get_session),
+):
+    package = session.get(Package, package_id)
+    if package is None:
+        raise HTTPException(status_code=404, detail="Package not found")
+
+    next_state = session.get(PackageState, state_data.state)
+    if next_state is None:
+        raise HTTPException(status_code=404, detail="Package state not found")
+
+    package.state_name = next_state.name
     commit_or_raise_integrity_error(session)
     session.refresh(package)
     return package

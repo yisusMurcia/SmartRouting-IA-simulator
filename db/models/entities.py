@@ -3,8 +3,66 @@ from datetime import time as time_type
 from decimal import Decimal
 from typing import Optional
 
-from sqlalchemy import CheckConstraint, ForeignKeyConstraint, UniqueConstraint
+from sqlalchemy import (
+    CheckConstraint,
+    DDL,
+    ForeignKeyConstraint,
+    UniqueConstraint,
+    event,
+    text,
+)
 from sqlmodel import Field, Relationship, SQLModel
+
+
+PACKAGE_STATE_UNASSIGNED = "sin asignar"
+PACKAGE_STATE_CANCELED = "cancelado"
+PACKAGE_STATE_ASSIGNED = "asignado"
+PACKAGE_STATE_IN_TRANSIT = "en transporte"
+PACKAGE_STATE_DELIVERED = "entregado"
+PACKAGE_STATE_DEFINITIONS = (
+    (PACKAGE_STATE_UNASSIGNED, 0),
+    (PACKAGE_STATE_ASSIGNED, 1),
+    (PACKAGE_STATE_IN_TRANSIT, 2),
+    (PACKAGE_STATE_DELIVERED, 3),
+    (PACKAGE_STATE_CANCELED, 4),
+)
+
+PACKAGE_STATE_TRANSITION_TRIGGER_SQL = f"""
+CREATE TRIGGER IF NOT EXISTS trg_package_state_forward_only
+BEFORE UPDATE OF state_name ON package
+WHEN OLD.state_name <> NEW.state_name
+  AND NEW.state_name <> '{PACKAGE_STATE_CANCELED}'
+  AND (
+    SELECT rank FROM package_state WHERE name = NEW.state_name
+  ) <= (
+    SELECT rank FROM package_state WHERE name = OLD.state_name
+  )
+BEGIN
+  SELECT RAISE(ABORT, 'package state can only advance or be canceled');
+END
+"""
+
+PACKAGE_STATE_INSERT_VALIDATION_TRIGGER_SQL = """
+CREATE TRIGGER IF NOT EXISTS trg_package_state_valid_on_insert
+BEFORE INSERT ON package
+WHEN NOT EXISTS (
+  SELECT 1 FROM package_state WHERE name = NEW.state_name
+)
+BEGIN
+  SELECT RAISE(ABORT, 'invalid package state');
+END
+"""
+
+PACKAGE_STATE_UPDATE_VALIDATION_TRIGGER_SQL = """
+CREATE TRIGGER IF NOT EXISTS trg_package_state_valid_on_update
+BEFORE UPDATE OF state_name ON package
+WHEN NOT EXISTS (
+  SELECT 1 FROM package_state WHERE name = NEW.state_name
+)
+BEGIN
+  SELECT RAISE(ABORT, 'invalid package state');
+END
+"""
 
 
 class Driver(SQLModel, table=True):
@@ -101,10 +159,20 @@ class Package(SQLModel, table=True):
     )
 
     id: str = Field(primary_key=True, max_length=36)
+    name: str = Field(max_length=100)
+    description: str
     departure_time: time_type
     weight: Decimal = Field(gt=0, max_digits=10, decimal_places=2)
     origin_city: str = Field(foreign_key="location.city", max_length=100)
     destination_city: str = Field(foreign_key="location.city", max_length=100)
+    state_name: str = Field(
+        default=PACKAGE_STATE_UNASSIGNED,
+        foreign_key="package_state.name",
+        max_length=30,
+        sa_column_kwargs={
+            "server_default": text(f"'{PACKAGE_STATE_UNASSIGNED}'")
+        },
+    )
     license_plate: Optional[str] = Field(default=None, max_length=10)
     date: Optional[date_type] = Field(default=None)
     start_time: Optional[time_type] = Field(default=None)
@@ -118,6 +186,23 @@ class Package(SQLModel, table=True):
         sa_relationship_kwargs={"foreign_keys": "Package.destination_city"},
     )
     assigned_schedule: Optional["Schedule"] = Relationship(back_populates="packages")
+    state: "PackageState" = Relationship(back_populates="packages")
+
+
+class PackageState(SQLModel, table=True):
+    __tablename__ = "package_state"
+
+    name: str = Field(primary_key=True, max_length=30)
+    rank: int = Field(unique=True)
+
+    packages: list[Package] = Relationship(back_populates="state")
+
+
+event.listen(
+    Package.__table__,
+    "after_create",
+    DDL(PACKAGE_STATE_TRANSITION_TRIGGER_SQL).execute_if(dialect="sqlite"),
+)
 
 
 class VehicleType(SQLModel, table=True):
